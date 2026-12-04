@@ -5,18 +5,20 @@ class Program
 {
     static void Main(string[] args)
     {
-        const int screenWidth = 800;
-        const int screenHeight = 600;
+        const int screenWidth = 1280;
+        const int screenHeight = 800;
 
         Raylib.InitWindow(screenWidth, screenHeight, "Dungeon Crawler");
         Raylib.SetTargetFPS(60);
 
+        GameEngine engine = new GameEngine(screenWidth, screenHeight);
+        Renderer renderer = new Renderer(screenWidth, screenHeight);
+
         while (!Raylib.WindowShouldClose())
         {
-            Raylib.BeginDrawing();
-            Raylib.ClearBackground(new Color(24, 24, 30, 255));
-            Raylib.DrawText("Window Works!", 210, 280, 24, Color.White);
-            Raylib.EndDrawing();
+            float deltaTime = Raylib.GetFrameTime();
+            engine.Update(deltaTime);
+            renderer.Draw(engine);
         }
 
         Raylib.CloseWindow();
