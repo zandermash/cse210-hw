@@ -82,6 +82,11 @@ public abstract class Entity
             _y -= dy;
         }
     }
+    public void SetPosition(float x, float y)
+    {
+        _x = x;
+        _y = y;
+    }
 
     public abstract void Update(float deltaTime, GameEngine engine);
 }

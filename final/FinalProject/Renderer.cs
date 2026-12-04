@@ -17,7 +17,7 @@ public class Renderer
         Raylib.BeginDrawing();
         Raylib.ClearBackground(new Color(24, 24, 30, 255));
 
-        DrawMap(engine.GetMap());
+        DrawMap(engine.GetMap(), engine.IsRoomCleared());
         DrawItems(engine.GetGroundItems());
         DrawEntities(engine.GetEntities(), engine.GetPlayer());
         DrawProjectils(engine.GetProjectiles());
@@ -26,14 +26,15 @@ public class Renderer
         Raylib.EndDrawing();
     }
 
-    private void DrawMap(DungeonMap map)
+    private void DrawMap(DungeonMap map, bool isRoomCleared)
     {
         foreach (Rectangle wall in map.GetWalls())
         {
             Raylib.DrawRectangleRec(wall, Color.DarkGray);
         }
-
-        Raylib.DrawRectangleRec(map.GetExitDoor(), Color.Green);
+    
+        Color doorColor = isRoomCleared ? Color.Lime : Color.DarkBrown;
+        Raylib.DrawRectangleRec(map.GetExitDoor(), doorColor);
     }
 
     private void DrawEntities(List<Entity> entities, Player player)
@@ -52,13 +53,20 @@ public class Renderer
                 color = Color.Purple;
             }
 
+            else if (entity is BossEnemy boss)
+            {
+                color = Color.Maroon;
+            }
+
             Raylib.DrawRectangleRec(box, color);
 
             if (entity is Enemy)
             {
                 float hpRatio = (float)entity.GetHp() / entity.GetMaxHp();
+                Color barColor = (entity is BossEnemy) ? Color.Red : Color.Lime;
+
                 Raylib.DrawRectangle((int)box.X, (int)box.Y - 10, (int)box.Width, 6, Color.DarkGray);
-                Raylib.DrawRectangle((int)box.X, (int)box.Y - 10, (int)(box.Width * hpRatio), 6, Color.Lime);
+                Raylib.DrawRectangle((int)box.X, (int)box.Y - 10, (int)(box.Width * hpRatio), 6, barColor);
             }
         }
             if (player.IsAttacking())
@@ -81,7 +89,7 @@ public class Renderer
         Raylib.DrawText($"HP: {player.GetHp()}/{player.GetMaxHp()}", 200, 10, 22, Color.White);
         Raylib.DrawText($"ATK: {player.GetTotalAttackPower()}", 50, 10, 22, Color.White);
         Raylib.DrawText("Move: WASD | Attack: Space / Click", 340, 10, 20, Color.LightGray);
-        Raylib.DrawText($"Level: {engine.GetMap().GetCurrentLevel()}", _screenWidth - 140, 10, 22, Color.White);
+        Raylib.DrawText($"Level: {engine.GetCurrentLevel()}", _screenWidth - 140, 10, 22, Color.White);
     
         List<Item> items = player.GetInventory().GetItems();
 
@@ -101,6 +109,12 @@ public class Renderer
         {
             Raylib.DrawRectangle(0, 0, _screenWidth, _screenHeight, new Color(0, 0, 0, 160));
             Raylib.DrawText("GAME OVER", (_screenWidth/ 2) - 125, (_screenHeight / 2) - 25, 44, Color.Red);
+        }
+        else if (engine.IsVictory())
+        {
+            Raylib.DrawRectangle(0, 0, _screenWidth, _screenHeight, new Color(0, 0, 0, 180));
+            Raylib.DrawText("VICTORY!", (_screenWidth / 2) - 135, (_screenHeight / 2) - 40, 56, Color.Gold);
+            Raylib.DrawText("You cleared the dungeon!", (_screenWidth / 2) - 145, (_screenHeight / 2) + 30, 24, Color.White);
         }
     }
 
